@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>随识</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Serif SC', 'Microsoft YaHei', serif;
+            background: linear-gradient(135deg, #5e72e4 0%, #9b59b6 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #2d3436;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 开始弹窗 */
+        .start-modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .start-content {
+            background: #ffffff;
+            padding: 50px 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: modalAppear 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes modalAppear {
+            from { opacity: 0; transform: scale(0.8) translateY(30px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .start-title {
+            font-size: 2.5em;
+            color: #2d3436;
+            margin-bottom: 30px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .start-message {
+            font-size: 1.1em;
+            line-height: 1.7;
+            color: #636e72;
+            margin-bottom: 40px;
+            padding: 0 20px;
+        }
+
+        .start-button {
+            background: linear-gradient(45deg, #5e72e4, #9b59b6);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            letter-spacing: 1px;
+            font-family: inherit;
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(94, 114, 228, 0.45);
+        }
+
+        /* 主界面 */
+        .container {
+            display: none;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.97);
+            padding: 60px 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            max-width: 650px;
+            width: 90%;
+            position: relative;
+        }
+
+        .title {
+            font-size: 3.2em;
+            color: #2d3436;
+            margin-bottom: 40px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.08);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .word-display {
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .language {
+            font-size: 1.1em;
+            color: #636e72;
+            margin-bottom: 20px;
+            font-style: italic;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-in-out forwards;
+            letter-spacing: 0.8px;
+        }
+
+        .word-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .word {
+            font-size: 4.5em;
+            font-weight: 700;
+            color: #1a202c;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 25px 35px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            user-select: none;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-in-out 0.2s forwards;
+            position: relative;
+            line-height: 1.2;
+            font-family: 'Noto Serif SC', serif;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .word:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        .word:active {
+            transform: translateY(-2px) scale(0.99);
+        }
+
+        /* 操作按钮 */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-in-out 0.4s forwards;
+        }
+
+        .action-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .favorite-btn {
+            background: #f8f9fa;
+            color: #ddd;
+        }
+
+        .favorite-btn:hover {
+            background: #fff5f5;
+            transform: scale(1.1);
+        }
+
+        .favorite-btn.favorited {
+            background: #ffd700;
+            color: #ff8c00;
+        }
+
+        .favorite-btn.favorited:hover {
+            background: #ffed4e;
+            transform: scale(1.1);
+        }
+
+        .copy-btn {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .copy-btn:hover {
+            background: #bbdefb;
+            transform: scale(1.1);
+        }
+
+        .copy-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .instruction {
+            font-size: 1.1em;
+            color: #636e72;
+            margin-top: 25px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-in-out 0.6s forwards;
+            letter-spacing: 0.5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading {
+            font-size: 1.5em;
+            color: #a0aec0;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* 消息提示 */
+        .message {
+            position: fixed;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4caf50;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1em;
+            z-index: 2000;
+            opacity: 0;
+            animation: messageShow 2s ease-in-out;
+            pointer-events: none;
+        }
+
+        .message.error {
+            background: #f44336;
+        }
+
+        @keyframes messageShow {
+            0% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            20%, 80% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+        }
+
+        /* 菜单栏 */
+        .menu-button {
+            position: fixed;
+            top: 45px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .menu-button:hover {
+            background: white;
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .menu-button.active {
+            background: #ffd700;
+            color: #ff8c00;
+        }
+
+        .menu-icon {
+            width: 24px;
+            height: 18px;
+            position: relative;
+        }
+
+        .menu-icon span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background-color: currentColor;
+            border-radius: 1px;
+            position: absolute;
+            transition: all 0.3s ease;
+        }
+
+        .menu-icon span:nth-child(1) { top: 0; }
+        .menu-icon span:nth-child(2) { top: 8px; }
+        .menu-icon span:nth-child(3) { top: 16px; }
+
+        .menu-button.active .menu-icon span:nth-child(1) {
+            transform: rotate(45deg);
+            top: 8px;
+        }
+
+        .menu-button.active .menu-icon span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-button.active .menu-icon span:nth-child(3) {
+            transform: rotate(-45deg);
+            top: 8px;
+        }
+
+        /* 收藏面板 */
+        .favorites-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .favorites-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 70vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .favorites-title {
+            font-size: 1.8em;
+            color: #2d3436;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .favorites-list {
+            text-align: left;
+        }
+
+        .favorite-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #ffd700;
+        }
+
+        .favorite-word {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #2d3436;
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .favorite-language {
+            font-size: 1em;
+            color: #636e72;
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        .remove-favorite {
+            background: #ff4757;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .remove-favorite:hover {
+            background: #ff3742;
+            transform: scale(1.1);
+        }
+
+        .favorites-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #636e72;
+            font-size: 1.2em;
+        }
+
+        .close-favorites {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            color: #666;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .close-favorites:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        /* 更多按钮 */
+        .more-button {
+            position: fixed;
+            top: 45px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .more-button:hover {
+            background: white;
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .more-button.active {
+            background: #ffd700;
+            color: #ff8c00;
+        }
+
+        .more-icon {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        /* 下拉菜单 */
+        .dropdown-menu {
+            position: fixed;
+            top: 105px;
+            right: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            z-index: 2000;
+            overflow: hidden;
+            display: none;
+            min-width: 150px;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .dropdown-item:hover {
+            background: #f5f5f5;
+        }
+
+        /* 一句话样式 */
+        .sentence {
+            font-size: 1.8em;
+            line-height: 1.6;
+            color: #1a202c;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 25px 35px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            user-select: none;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-in-out 0.2s forwards;
+            position: relative;
+            font-family: 'Noto Serif SC', serif;
+            min-width: 200px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .sentence:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        .sentence:active {
+            transform: translateY(-2px) scale(0.99);
+        }
+
+        .source {
+            font-size: 1.1em;
+            color: #636e72;
+            margin-bottom: 20px;
+            font-style: italic;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-in-out forwards;
+            letter-spacing: 0.8px;
+        }
+
+        /* 一句话引导弹窗 */
+        .sentence-guide-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            backdrop-filter: blur(8px);
+        }
+
+        .sentence-guide-content {
+            background: #ffffff;
+            padding: 50px 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .sentence-guide-title {
+            font-size: 1.8em;
+            color: #2d3436;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .sentence-guide-message {
+            font-size: 1.1em;
+            line-height: 1.7;
+            color: #636e72;
+            margin-bottom: 40px;
+        }
+
+        .sentence-guide-button {
+            background: linear-gradient(45deg, #5e72e4, #9b59b6);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sentence-guide-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(94, 114, 228, 0.45);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .word-container { flex-direction: column; gap: 15px; }
+            .action-buttons { flex-direction: row; gap: 15px; }
+            .action-btn { width: 45px; height: 45px; font-size: 1.3em; }
+            .word { min-width: 180px; padding: 20px 30px; font-size: 4em; }
+            .menu-button, .more-button { top: 35px; width: 45px; height: 45px; }
+            .menu-button { left: 20px; }
+            .more-button { right: 20px; }
+            .dropdown-menu { top: 90px; right: 20px; }
+            .favorites-content { padding: 30px 20px; margin: 20px; }
+            .sentence { font-size: 1.5em; padding: 20px 25px; }
+        }
+
+        @media (max-width: 480px) {
+            .word { min-width: 160px; padding: 15px 25px; font-size: 3.5em; }
+            .action-buttons { gap: 10px; }
+            .action-btn { width: 40px; height: 40px; font-size: 1.2em; }
+            .menu-button, .more-button { top: 30px; width: 40px; height: 40px; }
+            .menu-button { left: 15px; }
+            .more-button { right: 15px; }
+            .dropdown-menu { top: 80px; right: 15px; min-width: 130px; }
+            .sentence { font-size: 1.3em; padding: 15px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 开始弹窗 -->
+    <div class="start-modal" id="startModal">
+        <div class="start-content">
+            <div class="start-title">随识</div>
+            <div class="start-message">
+                随识是一个让你随时、随手、随便、随机认识一个单词的网站<br><br>
+                但我们不会为您提供任何翻译<br><br>
+                现在请开启您的旅程吧！
+            </div>
+            <button class="start-button" onclick="startJourney()">开始探索</button>
+        </div>
+    </div>
+
+    <!-- 一句话引导弹窗 -->
+    <div class="sentence-guide-modal" id="sentenceGuideModal">
+        <div class="sentence-guide-content">
+            <div class="sentence-guide-title">一句话</div>
+            <div class="sentence-guide-message">
+                "一句话"的功能是随机展示一句话，目前尚在测试中，需要等待完善。<br><br>
+                您可以点击右上角的"更多"按钮，选择"随识"返回原模式。
+            </div>
+            <button class="sentence-guide-button" onclick="closeSentenceGuide()">我知道了</button>
+        </div>
+    </div>
+
+    <!-- 菜单按钮 -->
+    <button class="menu-button" id="menuButton" onclick="toggleFavorites()" title="查看收藏">
+        <div class="menu-icon">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </button>
+
+    <!-- 更多按钮 -->
+    <button class="more-button" id="moreButton" onclick="toggleDropdown()" title="更多">
+        <div class="more-icon">⋯</div>
+    </button>
+
+    <!-- 下拉菜单 -->
+    <div class="dropdown-menu" id="dropdownMenu">
+        <div class="dropdown-item" id="sentenceModeBtn">一句话</div>
+    </div>
+
+    <!-- 一句话模式下拉菜单 -->
+    <div class="dropdown-menu" id="sentenceDropdownMenu" style="display: none;">
+        <div class="dropdown-item" id="wordModeBtn">随识</div>
+    </div>
+
+    <!-- 收藏面板 -->
+    <div class="favorites-panel" id="favoritesPanel">
+        <div class="favorites-content">
+            <button class="close-favorites" onclick="toggleFavorites()" title="关闭">×</button>
+            <div class="favorites-title">我的收藏</div>
+            <div class="favorites-list" id="favoritesList"></div>
+        </div>
+    </div>
+
+    <!-- 主界面 -->
+    <div class="container" id="mainContainer">
+        <h1 class="title" id="mainTitle">随识</h1>
+        <div class="word-display">
+            <div id="content"><div class="loading">正在加载...</div></div>
+        </div>
+    </div>
+
+    <script>
+        const words = [
+           { word: "茜空", language: "日本語" },{ word: "木漏れ日", language: "日本語" },{ word: "十六夜", language: "日本語" },{ word: "風薫る", language: "日本語" },{ word: "花明かり", language: "日本語" },{ word: "遠花火", language: "日本語" },{ word: "蝉時雨", language: "日本語" },{ word: "名月", language: "日本語" },{ word: "小春日和", language: "日本語" },{ word: "東雲", language: "日本語" },{ word: "翠雨", language: "日本語" },{ word: "星月夜", language: "日本語" },{ word: "花衣", language: "日本語" },{ word: "雪化粧", language: "日本語" },{ word: "波紋", language: "日本語" },{ word: "朝ぼらけ", language: "日本語" },{ word: "朧月", language: "日本語" },{ word: "せせらぎ", language: "日本語" },{ word: "陽炎", language: "日本語" },{ word: "木枯らし", language: "日本語" },{ word: "花信風", language: "日本語" },{ word: "水面", language: "日本語" },{ word: "落葉船", language: "日本語" },{ word: "薄紅梅", language: "日本語" },{ word: "山笑う", language: "日本語" },{ word: "月の雫", language: "日本語" },{ word: "花筏", language: "日本語" },{ word: "氷面鏡", language: "日本語" },{ word: "風花", language: "日本語" },{ word: "天の川", language: "日本語" },{ word: "春めく", language: "日本語" },{ word: "たゆたう", language: "日本語" },{ word: "夕映え", language: "日本語" },{ word: "桜吹雪", language: "日本語" },{ word: "夏の雲", language: "日本語" },{ word: "露華", language: "日本語" },{ word: "金木犀", language: "日本語" },{ word: "冬霞", language: "日本語" },{ word: "落葉", language: "日本語" },{ word: "照紅葉", language: "日本語" },{ word: "淡雪", language: "日本語" },{ word: "蛍火", language: "日本語" },{ word: "水無月", language: "日本語" },{ word: "雪明り", language: "日本語" },{ word: "月渡る", language: "日本語" },{ word: "朝焼け", language: "日本語" },{ word: "菜の花", language: "日本語" },{ word: "山眠る", language: "日本語" },{ word: "星屑", language: "日本語" },{ word: "雨鈴", language: "日本語" },{ word: "花紺青", language: "日本語" },{ word: "小夜嵐", language: "日本語" },{ word: "薄紅", language: "日本語" },{ word: "水鏡", language: "日本語" },{ word: "山滴る", language: "日本語" },{ word: "夢現", language: "日本語" },{ word: "雪洞", language: "日本語" },{ word: "月の輪", language: "日本語" },{ word: "朝露", language: "日本語" },{ word: "花冷え", language: "日本語" },{ word: "山桜", language: "日本語" },{ word: "星冴ゆる", language: "日本語" },{ word: "雨後", language: "日本語" },{ word: "薄墨", language: "日本語" },{ word: "水面", language: "日本語" },{ word: "山装う", language: "日本語" },{ word: "夢路", language: "日本語" },{ word: "雪華", language: "日本語" },{ word: "月影", language: "日本語" },{ word: "朝霧", language: "日本語" },{ word: "花霞", language: "日本語" },{ word: "深山", language: "日本語" },{ word: "星合", language: "日本語" },{ word: "雨宿り", language: "日本語" },{ word: "薄紫", language: "日本語" },{ word: "水音", language: "日本語" },{ word: "山笑う", language: "日本語" },{ word: "夢幻", language: "日本語" },{ word: "雪解け", language: "日本語" },{ word: "月光", language: "日本語" },{ word: "朝凪", language: "日本語" },{ word: "花嵐", language: "日本語" },{ word: "峰雲", language: "日本語" },{ word: "星流れ", language: "日本語" },{ word: "雨模様", language: "日本語" },{ word: "薄緑", language: "日本語" },{ word: "水脈", language: "日本語" },{ word: "山紅葉", language: "日本語" },{ word: "夢想", language: "日本語" },{ word: "雪化粧", language: "日本語" },{ word: "月明かり", language: "日本語" },{ word: "朝焼け", language: "日本語" },{ word: "花便り", language: "日本語" },{ word: "嶺", language: "日本語" },{ word: "星月", language: "日本語" },{ word: "雨上り", language: "日本語" },{ word: "薄墨色", language: "日本語" },{ word: "水澄む", language: "日本語" },{ word: "山陰", language: "日本語" },{ word: "夢心地", language: "日本語" },{ word: "雪月花", language: "日本語" },
+            { word: "翛然", language: "中文" },{ word: "挥毫", language: "中文" },{ word: "龀", language: "中文" },{ word: "氤氲", language: "中文" },{ word: "叆叇", language: "中文" }, { word: "阡陌", language: "中文" },{ word: "筇杖", language: "中文" },{ word: "荧惑", language: "中文" },{ word: "望海潮", language: "中文" },{ word: "九月授衣", language: "中文" }, { word: "槐序", language: "中文" },{ word: "揩拭", language: "中文" },{ word: "婵娟", language: "中文" },{ word: "囊萤", language: "中文" },{ word: "点行", language: "中文" }, { word: "亚饭", language: "中文" },{ word: "郁陶", language: "中文" },{ word: "木落", language: "中文" },{ word: "秋胡", language: "中文" },{ word: "寒螀", language: "中文" },{ word: "露华", language: "中文" },{ word: "缑山", language: "中文" },{ word: "轩窗", language: "中文" },{ word: "料峭", language: "中文" },{ word: "雨霖铃", language: "中文" }, { word: "蝶恋花", language: "中文" },{ word: "潋滟", language: "中文" },{ word: "子规", language: "中文" },{ word: "漏断", language: "中文" },{ word: "新茶", language: "中文" }, { word: "改火", language: "中文" }, { word: "古井", language: "中文" },{ word: "逆旅", language: "中文" },{ word: "孤光", language: "中文" },{ word: "营营", language: "中文" },{ word: "夜阑", language: "中文" }, { word: "縠纹", language: "中文" },{ word: "逆折", language: "中文" },{ word: "胁息", language: "中文" },{ word: "崔嵬", language: "中文" },{ word: "寒鸦", language: "中文" }, { word: "长风", language: "中文" },{ word: "扁舟", language: "中文" },{ word: "列缺", language: "中文" },{ word: "石扉", language: "中文" },{ word: "青冥", language: "中文" }, { word: "吴钩", language: "中文" },{ word: "素霓", language: "中文" },{ word: "浮生若梦", language: "中文" },{ word: "秉烛夜游", language: "中文" }, { word: "烟景", language: "中文" },{ word: "挥毫", language: "中文" },{ word: "龀", language: "中文" },{ word: "氤氲", language: "中文" },{ word: "叆叇", language: "中文" }, { word: "阡陌", language: "中文" },{ word: "筇杖", language: "中文" },{ word: "荧惑", language: "中文" },{ word: "望海潮", language: "中文" },{ word: "羽觞", language: "中文" }, { word: "玉簟", language: "中文" },{ word: "将息", language: "中文" },{ word: "兰舟", language: "中文" },{ word: "锦书", language: "中文" },{ word: "永昼", language: "中文" }, { word: "天汉", language: "中文" },{ word: "布衾", language: "中文" },{ word: "造化", language: "中文" },{ word: "龙钟", language: "中文" },{ word: "白露", language: "中文" },{ word: "阡陌", language: "中文" },{ word: "筇杖", language: "中文" },{ word: "小满", language: "中文" },{ word: "惊蛰", language: "中文" },{ word: "点绛唇", language: "中文" }, { word: "迟日", language: "中文" },{ word: "珠帘", language: "中文" },{ word: "罗幕", language: "中文" },{ word: "青玉案", language: "中文" },{ word: "凤箫", language: "中文" }, { word: "的卢", language: "中文" }, { word: "莼鲈之思", language: "中文" },{ word: "江左", language: "中文" },{ word: "鲛绡", language: "中文" },{ word: "狸奴", language: "中文" },{ word: "楼船", language: "中文" }, { word: "细乳", language: "分茶" },{ word: "惊鸿", language: "中文" },{ word: "江干", language: "中文" },{ word: "屠苏", language: "中文" },{ word: "八荒", language: "中文" }, { word: "露葵", language: "中文" },{ word: "青霭", language: "中文" },{ word: "潺湲", language: "中文" },{ word: "雉雊", language: "中文" },{ word: "式微", language: "子衿" }, { word: "蒹葭", language: "中文" },{ word: "薄暮", language: "中文" },{ word: "螽斯", language: "中文" },{ word: "氤氲", language: "芣苢" },
+            { word: "ethereal", language: "English" },{ word: "serendipity", language: "English" },{ word: "luminescence", language: "English" },{ word: "petrichor", language: "English" },{ word: "iridescent", language: "English" },{ word: "ephemeral", language: "English" },{ word: "solitude", language: "English" },{ word: "melancholy", language: "English" },{ word: "hiraeth", language: "English" },{ word: "eudaimonia", language: "English" },{ word: "sonorous", language: "English" },{ word: "limerence", language: "English" },{ word: "aurora", language: "English" },{ word: "halcyon", language: "English" },{ word: "efflorescence", language: "English" },{ word: "opulence", language: "English" },{ word: "sonder", language: "English" },{ word: "resplendent", language: "English" },{ word: "verdant", language: "English" },{ word: "susurrus", language: "English" },{ word: "oblivion", language: "English" },{ word: "eternity", language: "English" },{ word: "penumbra", language: "English" },{ word: "languor", language: "English" },{ word: "mellifluous", language: "English" },{ word: "incandescent", language: "English" },{ word: "epiphany", language: "English" },{ word: "tranquility", language: "English" },{ word: "reverie", language: "English" },{ word: "aelarian", language: "English" },{ word: "catharsis", language: "English" },{ word: "elixir", language: "English" },{ word: "labyrinthine", language: "English" },{ word: "phosphene", language: "English" },{ word: "scintilla", language: "English" },{ word: "quintessential", language: "English" },{ word: "ineffable", language: "English" },{ word: "luminous", language: "English" },{ word: "azure", language: "English" },{ word: "ebullience", language: "English" },{ word: "celestial", language: "English" },{ word: "nebulous", language: "English" },{ word: "sempiternal", language: "English" },{ word: "idyllic", language: "English" },{ word: "coruscate", language: "English" },{ word: "sagacity", language: "English" },{ word: "effervescent", language: "English" },{ word: "equanimity", language: "English" },{ word: "nocturne", language: "English" },{ word: "alchemy", language: "English" },{ word: "inexorable", language: "English" },{ word: "lissome", language: "English" },{ word: "cadence", language: "English" },{ word: "gossamer", language: "English" },{ word: "panacea", language: "English" },{ word: "evanescent", language: "English" },{ word: "desiderium", language: "English" },{ word: "lucent", language: "English" },{ word: "symbiosis", language: "English" },{ word: "apricity", language: "English" },{ word: "diaphanous", language: "English" },{ word: "ephemera", language: "English" },{ word: "halcyon", language: "English" },{ word: "mellifluous", language: "English" },{ word: "numinous", language: "English" },{ word: "oblivion", language: "English" },{ word: "pyrrhic", language: "English" },{ word: "quiescent", language: "English" },{ word: "rhapsody", language: "English" },{ word: "sylvan", language: "English" },{ word: "torpeur", language: "English" },{ word: "umbra", language: "English" },{ word: "vellichor", language: "English" },{ word: "welkin", language: "English" },{ word: "xanadu", language: "English" },{ word: "yen", language: "English" },{ word: "zephyr", language: "English" },{ word: "aureate", language: "English" },{ word: "bucolic", language: "English" },{ word: "cynosure", language: "English" },{ word: "demure", language: "English" },{ word: "elegy", language: "English" },{ word: "flâneur", language: "English" },{ word: "gambol", language: "English" },{ word: "hygge", language: "English" },{ word: "incarnadine", language: "English" },{ word: "jejune", language: "English" },{ word: "kairos", language: "English" },{ word: "lagniappe", language: "English" },{ word: "moonstruck", language: "English" },{ word: "nadir", language: "English" },{ word: "oleander", language: "English" },{ word: "perennial", language: "English" },{ word: "quaintrelle", language: "English" },{ word: "riant", language: "English" },{ word: "savoir-faire", language: "English" },{ word: "talisman", language: "English" },{ word: "ukase", language: "English" },{ word: "verdure", language: "English" },{ word: "wanderlust", language: "English" },{ word: "xeric", language: "English" },{ word: "yonder", language: "English" },{ word: "zeal", language: "English" },
+           { word: "Aurore", language: "Français" },{ word: "Éphémère", language: "Français" },{ word: "Sérénité", language: "Français" },{ word: "Mélodie", language: "Français" },{ word: "Infini", language: "Français" },{ word: "Évasion", language: "Français" },{ word: "Lumineux", language: "Français" },{ word: "Rêverie", language: "Français" },{ word: "Harmonie", language: "Français" },{ word: "Crépuscule", language: "Français" },{ word: "Éternité", language: "Français" },{ word: "Vagabond", language: "Français" },{ word: "Enchantement", language: "Français" },{ word: "Mystère", language: "Français" },{ word: "Floraison", language: "Français" },{ word: "Céleste", language: "Français" },{ word: "Élégance", language: "Français" },{ word: "Tendresse", language: "Français" },{ word: "Vérité", language: "Français" },{ word: "Sagesse", language: "Français" },{ word: "Émeraude", language: "Français" },{ word: "Papillon", language: "Français" },{ word: "Océan", language: "Français" },{ word: "Vallon", language: "Français" },{ word: "Azur", language: "Français" },{ word: "Perle", language: "Français" },{ word: "Renaissance", language: "Français" },{ word: "Espérance", language: "Français" },{ word: "Féerie", language: "Français" },{ word: "Lueur", language: "Français" },{ word: "Quiétude", language: "Français" },{ word: "Mirage", language: "Français" },{ word: "Étoilé", language: "Français" },{ word: "Chuchotement", language: "Français" },{ word: "Givre", language: "Français" },{ word: "Vélours", language: "Français" },{ word: "Éclat", language: "Français" },{ word: "Ruisseau", language: "Français" },{ word: "Sylve", language: "Français" },{ word: "Ivoire", language: "Français" },{ word: "Aube", language: "Français" },{ word: "Brume", language: "Français" },{ word: "Caresse", language: "Français" },{ word: "Délice", language: "Français" },{ word: "Élixir", language: "Français" },{ word: "Fugace", language: "Français" },{ word: "Glorieux", language: "Français" },{ word: "Halo", language: "Français" },{ word: "Iris", language: "Français" },{ word: "Jouvence", language: "Français" },{ word: "Kaleidoscope", language: "Français" },{ word: "Luminaire", language: "Français" },{ word: "Merveille", language: "Français" },{ word: "Nectar", language: "Français" },{ word: "Opale", language: "Français" },{ word: "Prélude", language: "Français" },{ word: "Quintessence", language: "Français" },{ word: "Raffinement", language: "Français" },{ word: "Saphir", language: "Français" },{ word: "Trésor", language: "Français" },{ word: "Ultime", language: "Français" },{ word: "Vénus", language: "Français" },{ word: "Wisigoth", language: "Français" },{ word: "Xanadu", language: "Français" },{ word: "Ylang", language: "Français" },{ word: "Zéphyr", language: "Français" },{ word: "Arcadie", language: "Français" },{ word: "Berceau", language: "Français" },{ word: "Cygne", language: "Français" },{ word: "Diane", language: "Français" },{ word: "Éden", language: "Français" },{ word: "Flamme", language: "Français" },{ word: "Gloire", language: "Français" },{ word: "Hymne", language: "Français" },{ word: "Ivresse", language: "Français" },{ word: "Jasmin", language: "Français" },{ word: "Lierre", language: "Français" },{ word: "Mosaïque", language: "Français" },{ word: "Nymphe", language: "Français" },{ word: "Orchidée", language: "Français" },{ word: "Pénombre", language: "Français" },{ word: "Quiétude", language: "Français" },{ word: "Révérence", language: "Français" },{ word: "Sylphide", language: "Français" },{ word: "Tourterelle", language: "Français" },{ word: "Utopie", language: "Français" },{ word: "Vallée", language: "Français" },{ word: "Wisteria", language: "Français" },{ word: "Xérès", language: "Français" },{ word: "Yucca", language: "Français" },{ word: "Zénith", language: "Français" },{ word: "Aérien", language: "Français" },{ word: "Bouquet", language: "Français" },{ word: "Cascade", language: "Français" },{ word: "Déluge", language: "Français" },{ word: "Étincelle", language: "Français" },{ word: "Frimas", language: "Français" },{ word: "Givré", language: "Français" },{ word: "Horizon", language: "Français" },{ word: "Illusion", language: "Français" },{ word: "Jardin", language: "Français" },{ word: "Kermesse", language: "Français" },{ word: "Lacustre", language: "Français" },{ word: "Miroir", language: "Français" },
+           { word: "Aurora", language: "Español" },{ word: "Éter", language: "Español" },{ word: "Serenidad", language: "Español" },{ word: "Melodía", language: "Español" },{ word: "Infinito", language: "Español" },{ word: "Éxtasis", language: "Español" },{ word: "Resplandor", language: "Español" },{ word: "Ensueño", language: "Español" },{ word: "Armonía", language: "Español" },{ word: "Crepúsculo", language: "Español" },{ word: "Eternidad", language: "Español" },{ word: "Vagabundo", language: "Español" },{ word: "Hechizo", language: "Español" },{ word: "Misterio", language: "Español" },{ word: "Floración", language: "Español" },{ word: "Celeste", language: "Español" },{ word: "Elegancia", language: "Español" },{ word: "Ternura", language: "Español" },{ word: "Verdad", language: "Español" },{ word: "Sabiduría", language: "Español" },{ word: "Esmeralda", language: "Español" },{ word: "Mariposa", language: "Español" },{ word: "Océano", language: "Español" },{ word: "Valle", language: "Español" },{ word: "Zafiro", language: "Español" },{ word: "Perla", language: "Español" },{ word: "Renacer", language: "Español" },{ word: "Esperanza", language: "Español" },{ word: "Quimera", language: "Español" },{ word: "Destello", language: "Español" },{ word: "Quietud", language: "Español" },{ word: "Espejismo", language: "Español" },{ word: "Estelar", language: "Español" },{ word: "Susurro", language: "Español" },{ word: "Escarcha", language: "Español" },{ word: "Terciopelo", language: "Español" },{ word: "Fulgor", language: "Español" },{ word: "Arroyo", language: "Español" },{ word: "Bosque", language: "Español" },{ word: "Alabastro", language: "Español" },{ word: "Alba", language: "Español" },{ word: "Niebla", language: "Español" },{ word: "Caricia", language: "Español" },{ word: "Delicia", language: "Español" },{ word: "Elixir", language: "Español" },{ word: "Efímero", language: "Español" },{ word: "Gloria", language: "Español" },{ word: "Halo", language: "Español" },{ word: "Índigo", language: "Español" },{ word: "Juventud", language: "Español" },{ word: "Calidoscopio", language: "Español" },{ word: "Lumbre", language: "Español" },{ word: "Maravilla", language: "Español" },{ word: "Néctar", language: "Español" },{ word: "Ópalo", language: "Español" },{ word: "Preludio", language: "Español" },{ word: "Esencia", language: "Español" },{ word: "Refugio", language: "Español" },{ word: "Brisa", language: "Español" },{ word: "Tesoro", language: "Español" },{ word: "Último", language: "Español" },{ word: "Vespertino", language: "Español" },{ word: "Ébano", language: "Español" },{ word: "Xanadú", language: "Español" },{ word: "Yemayá", language: "Español" },{ word: "Céfiro", language: "Español" },{ word: "Arcadia", language: "Español" },{ word: "Cuna", language: "Español" },{ word: "Cisne", language: "Español" },{ word: "Diana", language: "Español" },{ word: "Edén", language: "Español" },{ word: "Llama", language: "Español" },{ word: "Fénix", language: "Español" },{ word: "Gaia", language: "Español" },{ word: "Himno", language: "Español" },{ word: "Ígneo", language: "Español" },{ word: "Jazmín", language: "Español" },{ word: "Kintsugi", language: "Español" },{ word: "Lucero", language: "Español" },{ word: "Mística", language: "Español" },{ word: "Náyade", language: "Español" },{ word: "Orquídea", language: "Español" },{ word: "Península", language: "Español" },{ word: "Querubín", language: "Español" },{ word: "Reverie", language: "Español" },{ word: "Sílfide", language: "Español" },{ word: "Trébol", language: "Español" },{ word: "Umbral", language: "Español" },{ word: "Vereda", language: "Español" },{ word: "Wabi-sabi", language: "Español" },{ word: "Xilófono", language: "Español" },{ word: "Yunta", language: "Español" },{ word: "Zen", language: "Español" },{ word: "Añil", language: "Español" },{ word: "Bóveda", language: "Español" },{ word: "Caleidoscopio", language: "Español" },{ word: "Danza", language: "Español" },{ word: "Égloga", language: "Español" },{ word: "Frescor", language: "Español" },{ word: "Gárgola", language: "Español" },{ word: "Horizonte", language: "Español" },{ word: "Íntimo", language: "Español" },{ word: "Júbilo", language: "Español" },{ word: "Kármico", language: "Español" },{ word: "Lírico", language: "Español" },{ word: "Mirage", language: "Español" },
+{ word: "Morgenröte", language: "Deutsch" },{ word: "Sehnsucht", language: "Deutsch" },{ word: "Geborgenheit", language: "Deutsch" },{ word: "Fernweh", language: "Deutsch" },{ word: "Abenddämmerung", language: "Deutsch" },{ word: "Ewigkeit", language: "Deutsch" },{ word: "Märchenwald", language: "Deutsch" },{ word: "Schmetterling", language: "Deutsch" },{ word: "Regenbogen", language: "Deutsch" },{ word: "Sternenstaub", language: "Deutsch" },{ word: "Wipfelrauschen", language: "Deutsch" },{ word: "Mondstrahl", language: "Deutsch" },{ word: "Tautropfen", language: "Deutsch" },{ word: "Nebelmeer", language: "Deutsch" },{ word: "Lichtung", language: "Deutsch" },{ word: "Bergkristall", language: "Deutsch" },{ word: "Quellwasser", language: "Deutsch" },{ word: "Feuersalamander", language: "Deutsch" },{ word: "Eisblume", language: "Deutsch" },{ word: "Wolkenkratzer", language: "Deutsch" },{ word: "Herzklopfen", language: "Deutsch" },{ word: "Traumtänzer", language: "Deutsch" },{ word: "Wanderlust", language: "Deutsch" },{ word: "Sonnenschein", language: "Deutsch" },{ word: "Feuervogel", language: "Deutsch" },{ word: "Wunderkind", language: "Deutsch" },{ word: "Lebensfreude", language: "Deutsch" },{ word: "Weltschmerz", language: "Deutsch" },{ word: "Freiheitsdrang", language: "Deutsch" },{ word: "Herzensruhe", language: "Deutsch" },{ word: "Trostpflaster", language: "Deutsch" },{ word: "Augenblick", language: "Deutsch" },{ word: "Schicksalsfaden", language: "Deutsch" },{ word: "Zauberwald", language: "Deutsch" },{ word: "Elfenreigen", language: "Deutsch" },{ word: "Drachenfeuer", language: "Deutsch" },{ word: "Einhornlicht", language: "Deutsch" },{ word: "Ritterehre", language: "Deutsch" },{ word: "Burgfräulein", language: "Deutsch" },{ word: "Meeresrauschen", language: "Deutsch" },{ word: "Wasserfall", language: "Deutsch" },{ word: "Gletscherblau", language: "Deutsch" },{ word: "Lavendelduft", language: "Deutsch" },{ word: "Veilchenduft", language: "Deutsch" },{ word: "Sonnenuntergang", language: "Deutsch" },{ word: "Mittsommer", language: "Deutsch" },{ word: "Herbstgold", language: "Deutsch" },{ word: "Winterzauber", language: "Deutsch" },{ word: "Frühlingserwachen", language: "Deutsch" },{ word: "Nachtschatten", language: "Deutsch" },{ word: "Feenstaub", language: "Deutsch" },{ word: "Silberglanz", language: "Deutsch" },{ word: "Goldstaub", language: "Deutsch" },{ word: "Perlenkette", language: "Deutsch" },{ word: "Diamantfunkeln", language: "Deutsch" },{ word: "Opalenschein", language: "Deutsch" },{ word: "Smaragdgrün", language: "Deutsch" },{ word: "Saphirblau", language: "Deutsch" },{ word: "Harmonie", language: "Deutsch" },{ word: "Melodie", language: "Deutsch" },{ word: "Symphonie", language: "Deutsch" },{ word: "Stille", language: "Deutsch" },{ word: "Echo", language: "Deutsch" },{ word: "Klangwelle", language: "Deutsch" },{ word: "Weisheit", language: "Deutsch" },{ word: "Demut", language: "Deutsch" },{ word: "Geduld", language: "Deutsch" },{ word: "Dankbarkeit", language: "Deutsch" },{ word: "Vergebung", language: "Deutsch" },{ word: "Zuversicht", language: "Deutsch" },{ word: "Ehrfurcht", language: "Deutsch" },{ word: "Seligkeit", language: "Deutsch" },{ word: "Seelenfrieden", language: "Deutsch" },{ word: "Geistesblitz", language: "Deutsch" },{ word: "Traumgesicht", language: "Deutsch" },{ word: "Wunschtraum", language: "Deutsch" },{ word: "Morgenluft", language: "Deutsch" },{ word: "Abendsegen", language: "Deutsch" },{ word: "Nachtigall", language: "Deutsch" },{ word: "Lerche", language: "Deutsch" },{ word: "Schwanengesang", language: "Deutsch" },{ word: "Adlerflug", language: "Deutsch" },{ word: "Libellenflügel", language: "Deutsch" },{ word: "Glühwürmchen", language: "Deutsch" },{ word: "Schmetterlingskuss", language: "Deutsch" },{ word: "Rosenknospe", language: "Deutsch" },{ word: "Lilienweiß", language: "Deutsch" },{ word: "Mohnrot", language: "Deutsch" },{ word: "Veilchenblau", language: "Deutsch" },{ word: "Sonnenblume", language: "Deutsch" },{ word: "Efeuranke", language: "Deutsch" },{ word: "Weinlaub", language: "Deutsch" },{ word: "Kastanienbraun", language: "Deutsch" },{ word: "Birkengrün", language: "Deutsch" },{ word: "Eichenstärke", language: "Deutsch" },{ word: "Buchenwald", language: "Deutsch" },{ word: "Tannenwald", language: "Deutsch" },{ word: "Kiefernnadel", language: "Deutsch" },{ word: "Waldgeist", language: "Deutsch" },{ word: "Quellgeist", language: "Deutsch" },{ word: "Berggeist", language: "Deutsch" },{ word: "Feenring", language: "Deutsch" },{ word: "Regenbogenbrücke", language: "Deutsch" },{ word: "Milchstraße", language: "Deutsch" },{ word: "Polarlicht", language: "Deutsch" },{ word: "Kometenschweif", language: "Deutsch" },{ word: "Sternschnuppe", language: "Deutsch" },{ word: "Mondsichel", language: "Deutsch" },{ word: "Sonnenfinsternis", language: "Deutsch" },
+            { word: "Alba", language: "Italiano" },{ word: "Crepuscolo", language: "Italiano" },{ word: "Infinito", language: "Italiano" },{ word: "Eternità", language: "Italiano" },{ word: "Serenità", language: "Italiano" },
+{ word: "Melodia", language: "Italiano" },{ word: "Armonia", language: "Italiano" },{ word: "Sinfonia", language: "Italiano" },{ word: "Incanto", language: "Italiano" },{ word: "Magia", language: "Italiano" },
+{ word: "Sussurro", language: "Italiano" },{ word: "Eco", language: "Italiano" },{ word: "Silenzio", language: "Italiano" },{ word: "Riflesso", language: "Italiano" },{ word: "Luce", language: "Italiano" },
+{ word: "Bagliore", language: "Italiano" },{ word: "Scintilla", language: "Italiano" },{ word: "Aurora", language: "Italiano" },{ word: "Tramonto", language: "Italiano" },{ word: "Arcobaleno", language: "Italiano" },
+{ word: "Velluto", language: "Italiano" },{ word: "Seta", language: "Italiano" },{ word: "Perla", language: "Italiano" },{ word: "Diamante", language: "Italiano" },{ word: "Smeraldo", language: "Italiano" },
+{ word: "Zaffiro", language: "Italiano" },{ word: "Rubino", language: "Italiano" },{ word: "Opale", language: "Italiano" },{ word: "Cristallo", language: "Italiano" },{ word: "Porcellana", language: "Italiano" },
+{ word: "Farfalla", language: "Italiano" },{ word: "Libellula", language: "Italiano" },{ word: "Usignolo", language: "Italiano" },{ word: "Cigno", language: "Italiano" },{ word: "Fenice", language: "Italiano" },
+{ word: "Delfino", language: "Italiano" },{ word: "Cavalluccio", language: "Italiano" },{ word: "Lucciola", language: "Italiano" },{ word: "Coccinella", language: "Italiano" },{ word: "Colibrì", language: "Italiano" },
+{ word: "Glicine", language: "Italiano" },{ word: "Lavanda", language: "Italiano" },{ word: "Gardenia", language: "Italiano" },{ word: "Magnolia", language: "Italiano" },{ word: "Orchidea", language: "Italiano" },
+{ word: "Peonia", language: "Italiano" },{ word: "Tulipano", language: "Italiano" },{ word: "Girasole", language: "Italiano" },{ word: "Violetta", language: "Italiano" },{ word: "Bucaneve", language: "Italiano" },
+{ word: "Oceano", language: "Italiano" },{ word: "Mareggiata", language: "Italiano" },{ word: "Laguna", language: "Italiano" },{ word: "Riviera", language: "Italiano" },{ word: "Scogliera", language: "Italiano" },
+{ word: "Collina", language: "Italiano" },{ word: "Valle", language: "Italiano" },{ word: "Vigneto", language: "Italiano" },{ word: "Ulivo", language: "Italiano" },{ word: "Cipresso", language: "Italiano" },
+{ word: "Vento", language: "Italiano" },{ word: "Brezza", language: "Italiano" },{ word: "Pioggia", language: "Italiano" },{ word: "Rugiada", language: "Italiano" },{ word: "Neve", language: "Italiano" },
+{ word: "Ghiaccio", language: "Italiano" },{ word: "Fuoco", language: "Italiano" },{ word: "Fiamma", language: "Italiano" },{ word: "Fumo", language: "Italiano" },{ word: "Aria", language: "Italiano" },
+{ word: "Terra", language: "Italiano" },{ word: "Polvere", language: "Italiano" },{ word: "Stelle", language: "Italiano" },{ word: "Galassia", language: "Italiano" },{ word: "Cometa", language: "Italiano" },
+{ word: "Eclissi", language: "Italiano" },{ word: "Aurora", language: "Italiano" },{ word: "Notte", language: "Italiano" },{ word: "Giorno", language: "Italiano" },{ word: "Mattino", language: "Italiano" },
+{ word: "Sera", language: "Italiano" },{ word: "Meriggio", language: "Italiano" },{ word: "Ombra", language: "Italiano" },{ word: "Luce", language: "Italiano" },{ word: "Penombra", language: "Italiano" },
+{ word: "Raggio", language: "Italiano" },{ word: "Prisma", language: "Italiano" },{ word: "Arcobaleno", language: "Italiano" },{ word: "Fantasia", language: "Italiano" },{ word: "Sogno", language: "Italiano" },
+{ word: "Desiderio", language: "Italiano" },{ word: "Passione", language: "Italiano" },{ word: "Anima", language: "Italiano" },{ word: "Spirito", language: "Italiano" },{ word: "Cuore", language: "Italiano" },
+           { word: "사랑", language: "한국어" },{ word: "빛", language: "한국어" },{ word: "별", language: "한국어" },{ word: "꿈", language: "한국어" },{ word: "평화", language: "한국어" },
+{ word: "희망", language: "한국어" },{ word: "자유", language: "한국어" },{ word: "행복", language: "한국어" },{ word: "노래", language: "한국어" },{ word: "춤", language: "한국어" },
+{ word: "아침", language: "한국어" },{ word: "저녁", language: "한국어" },{ word: "해돋이", language: "한국어" },{ word: "일몰", language: "한국어" },{ word: "무지개", language: "한국어" },
+{ word: "바람", language: "한국어" },{ word: "비", language: "한국어" },{ word: "눈", language: "한국어" },{ word: "구름", language: "한국어" },{ word: "안개", language: "한국어" },
+{ word: "강", language: "한국어" },{ word: "바다", language: "한국어" },{ word: "산", language: "한국어" },{ word: "숲", language: "한국어" },{ word: "꽃", language: "한국어" },
+{ word: "나무", language: "한국어" },{ word: "풀", language: "한국어" },{ word: "잎", language: "한국어" },{ word: "버드나무", language: "한국어" },{ word: "벚꽃", language: "한국어" },
+{ word: "은하수", language: "한국어" },{ word: "별똥별", language: "한국어" },{ word: "달빛", language: "한국어" },{ word: "햇살", language: "한국어" },{ word: "그림자", language: "한국어" },
+{ word: "소리", language: "한국어" },{ word: "메아리", language: "한국어" },{ word: "고요", language: "한국어" },{ word: "향기", language: "한국어" },{ word: "빛깔", language: "한국어" },
+{ word: "보라", language: "한국어" },{ word: "파랑", language: "한국어" },{ word: "하양", language: "한국어" },{ word: "검정", language: "한국어" },{ word: "금빛", language: "한국어" },
+{ word: "은빛", language: "한국어" },{ word: "진주", language: "한국어" },{ word: "보석", language: "한국어" },{ word: "수정", language: "한국어" },{ word: "비단", language: "한국어" },
+{ word: "나비", language: "한국어" },{ word: "벌", language: "한국어" },{ word: "새", language: "한국어" },{ word: "학", language: "한국어" },{ word: "두루미", language: "한국어" },
+{ word: "고래", language: "한국어" },{ word: "물고기", language: "한국어" },{ word: "연꽃", language: "한국어" },{ word: "국화", language: "한국어" },{ word: "매화", language: "한국어" },
+{ word: "난초", language: "한국어" },{ word: "민들레", language: "한국어" },{ word: "해바라기", language: "한국어" },{ word: "동백꽃", language: "한국어" },{ word: "진달래", language: "한국어" },
+{ word: "봄", language: "한국어" },{ word: "여름", language: "한국어" },{ word: "가을", language: "한국어" },{ word: "겨울", language: "한국어" },{ word: "새벽", language: "한국어" },
+{ word: "낮", language: "한국어" },{ word: "밤", language: "한국어" },{ word: "황혼", language: "한국어" },{ word: "아지랑이", language: "한국어" },{ word: "서리", language: "한국어" },
+{ word: "이슬", language: "한국어" },{ word: "안개", language: "한국어" },{ word: "번개", language: "한국어" },{ word: "천둥", language: "한국어" },{ word: "폭풍", language: "한국어" },
+{ word: "조용함", language: "한국어" },{ word: "고독", language: "한국어" },{ word: "추억", language: "한국어" },{ word: "미소", language: "한국어" },{ word: "눈물", language: "한국어" },
+{ word: "웃음", language: "한국어" },{ word: "기쁨", language: "한국어" },{ word: "슬픔", language: "한국어" },{ word: "설렘", language: "한국어" },{ word: "그리움", language: "한국어" },
+{ word: "마음", language: "한국어" },{ word: "영혼", language: "한국어" },{ word: "정", language: "한국어" },{ word: "우정", language: "한국어" },{ word: "가족", language: "한국어" },
+{ word: "사람", language: "한국어" },{ word: "어린이", language: "한국어" },{ word: "청춘", language: "한국어" },{ word: "노을", language: "한국어" },{ word: "하늘", language: "한국어" },
+{ word: "حب", language: "العربية" },{ word: "نور", language: "العربية" },{ word: "نجمة", language: "العربية" },{ word: "حلم", language: "العربية" },{ word: "سلام", language: "العربية" },
+{ word: "أمل", language: "العربية" },{ word: "حرية", language: "العربية" },{ word: "سعادة", language: "العربية" },{ word: "أغنية", language: "العربية" },{ word: "رقصة", language: "العربية" },
+{ word: "صباح", language: "العربية" },{ word: "مساء", language: "العربية" },{ word: "شروق", language: "العربية" },{ word: "غروب", language: "العربية" },{ word: "قوس قزح", language: "العربية" },
+{ word: "ريح", language: "العربية" },{ word: "مطر", language: "العربية" },{ word: "ثلج", language: "العربية" },{ word: "سحاب", language: "العربية" },{ word: "ضباب", language: "العربية" },
+{ word: "نهر", language: "العربية" },{ word: "بحر", language: "العربية" },{ word: "جبل", language: "العربية" },{ word: "غابة", language: "العربية" },{ word: "زهرة", language: "العربية" },
+{ word: "شجرة", language: "العربية" },{ word: "عشب", language: "العربية" },{ word: "ورقة", language: "العربية" },{ word: "صفصاف", language: "العربية" },{ word: "ساكورا", language: "العربية" },
+{ word: "درب التبانة", language: "العربية" },{ word: "نجم ساقط", language: "العربية" },{ word: "ضوء القمر", language: "العربية" },{ word: "أشعة الشمس", language: "العربية" },{ word: "ظل", language: "العربية" },
+{ word: "صوت", language: "العربية" },{ word: "صدى", language: "العربية" },{ word: "هدوء", language: "العربية" },{ word: "عطر", language: "العربية" },{ word: "لون", language: "العربية" },
+{ word: "بنفسجي", language: "العربية" },{ word: "أزرق", language: "العربية" },{ word: "أبيض", language: "العربية" },{ word: "أسود", language: "العربية" },{ word: "ذهبي", language: "العربية" },
+{ word: "فضي", language: "العربية" },{ word: "لؤلؤ", language: "العربية" },{ word: "جوهرة", language: "العربية" },{ word: "كريستال", language: "العربية" },{ word: "حرير", language: "العربية" },
+{ word: "فراشة", language: "العربية" },{ word: "نحلة", language: "العربية" },{ word: "طائر", language: "العربية" },{ word: "كركي", language: "العربية" },{ word: "طائر الكركي", language: "العربية" },
+{ word: "حوت", language: "العربية" },{ word: "سمكة", language: "العربية" },{ word: "لوتس", language: "العربية" },{ word: "أقحوان", language: "العربية" },{ word: "زهرة البرقوق", language: "العربية" },
+{ word: "أوركيد", language: "العربية" },{ word: "هندباء", language: "العربية" },{ word: "عباد الشمس", language: "العربية" },{ word: "كاميليا", language: "العربية" },{ word: "رودودندرون", language: "العربية" },
+{ word: "ربيع", language: "العربية" },{ word: "صيف", language: "العربية" },{ word: "خريف", language: "العربية" },{ word: "شتاء", language: "العربية" },{ word: "فجر", language: "العربية" },
+{ word: "نهار", language: "العربية" },{ word: "ليل", language: "العربية" },{ word: "شفق", language: "العربية" },{ word: "سراب", language: "العربية" },{ word: "صقيع", language: "العربية" },
+{ word: "ندى", language: "العربية" },{ word: "ضباب", language: "العربية" },{ word: "برق", language: "العربية" },{ word: "رعد", language: "العربية" },{ word: "عاصفة", language: "العربية" },
+{ word: "صمت", language: "العربية" },{ word: "وحدة", language: "العربية" },{ word: "ذكريات", language: "العربية" },{ word: "ابتسامة", language: "العربية" },{ word: "دموع", language: "العربية" },
+{ word: "ضحك", language: "العربية" },{ word: "فرح", language: "العربية" },{ word: "حزن", language: "العربية" },{ word: "خفقان", language: "العربية" },{ word: "حنين", language: "العربية" },
+{ word: "قلب", language: "العربية" },{ word: "روح", language: "العربية" },{ word: "مشاعر", language: "العربية" },{ word: "صداقة", language: "العربية" },{ word: "عائلة", language: "العربية" },
+{ word: "إنسان", language: "العربية" },{ word: "طفل", language: "العربية" },{ word: "شباب", language: "العربية" },{ word: "غروب", language: "العربية" },{ word: "سماء", language: "العربية" },
+            { word: "Любовь", language: "Русский" },{ word: "Свет", language: "Русский" },{ word: "Звезда", language: "Русский" },{ word: "Мечта", language: "Русский" },{ word: "Мир", language: "Русский" },
+{ word: "Надежда", language: "Русский" },{ word: "Свобода", language: "Русский" },{ word: "Счастье", language: "Русский" },{ word: "Песня", language: "Русский" },{ word: "Танец", language: "Русский" },
+{ word: "Утро", language: "Русский" },{ word: "Вечер", language: "Русский" },{ word: "Рассвет", language: "Русский" },{ word: "Закат", language: "Русский" },{ word: "Радуга", language: "Русский" },
+{ word: "Ветер", language: "Русский" },{ word: "Дождь", language: "Русский" },{ word: "Снег", language: "Русский" },{ word: "Облако", language: "Русский" },{ word: "Туман", language: "Русский" },
+{ word: "Река", language: "Русский" },{ word: "Море", language: "Русский" },{ word: "Гора", language: "Русский" },{ word: "Лес", language: "Русский" },{ word: "Цветок", language: "Русский" },
+{ word: "Дерево", language: "Русский" },{ word: "Трава", language: "Русский" },{ word: "Лист", language: "Русский" },{ word: "Ива", language: "Русский" },{ word: "Сакура", language: "Русский" },
+{ word: "Млечный Путь", language: "Русский" },{ word: "Падающая звезда", language: "Русский" },{ word: "Лунный свет", language: "Русский" },{ word: "Солнечный свет", language: "Русский" },{ word: "Тень", language: "Русский" },
+{ word: "Звук", language: "Русский" },{ word: "Эхо", language: "Русский" },{ word: "Тишина", language: "Русский" },{ word: "Аромат", language: "Русский" },{ word: "Цвет", language: "Русский" },
+{ word: "Фиолетовый", language: "Русский" },{ word: "Синий", language: "Русский" },{ word: "Белый", language: "Русский" },{ word: "Чёрный", language: "Русский" },{ word: "Золотой", language: "Русский" },
+{ word: "Серебряный", language: "Русский" },{ word: "Жемчуг", language: "Русский" },{ word: "Драгоценность", language: "Русский" },{ word: "Кристалл", language: "Русский" },{ word: "Шёлк", language: "Русский" },
+{ word: "Бабочка", language: "Русский" },{ word: "Пчела", language: "Русский" },{ word: "Птица", language: "Русский" },{ word: "Журавль", language: "Русский" },{ word: "Японский журавль", language: "Русский" },
+{ word: "Кит", language: "Русский" },{ word: "Рыба", language: "Русский" },{ word: "Лотос", language: "Русский" },{ word: "Хризантема", language: "Русский" },{ word: "Слива", language: "Русский" },
+{ word: "Орхидея", language: "Русский" },{ word: "Одуванчик", language: "Русский" },{ word: "Подсолнух", language: "Русский" },{ word: "Камелия", language: "Русский" },{ word: "Рододендрон", language: "Русский" },
+{ word: "Весна", language: "Русский" },{ word: "Лето", language: "Русский" },{ word: "Осень", language: "Русский" },{ word: "Зима", language: "Русский" },{ word: "Рассвет", language: "Русский" },
+{ word: "День", language: "Русский" },{ word: "Ночь", language: "Русский" },{ word: "Сумерки", language: "Русский" },{ word: "Мираж", language: "Русский" },{ word: "Иней", language: "Русский" },
+{ word: "Роса", language: "Русский" },{ word: "Туман", language: "Русский" },{ word: "Молния", language: "Русский" },{ word: "Гром", language: "Русский" },{ word: "Буря", language: "Русский" },
+{ word: "Тишина", language: "Русский" },{ word: "Одиночество", language: "Русский" },{ word: "Воспоминания", language: "Русский" },{ word: "Улыбка", language: "Русский" },{ word: "Слёзы", language: "Русский" },
+{ word: "Смех", language: "Русский" },{ word: "Радость", language: "Русский" },{ word: "Грусть", language: "Русский" },{ word: "Трепет", language: "Русский" },{ word: "Тоска", language: "Русский" },
+{ word: "Сердце", language: "Русский" },{ word: "Душа", language: "Русский" },{ word: "Чувства", language: "Русский" },{ word: "Дружба", language: "Русский" },{ word: "Семья", language: "Русский" },
+{ word: "Человек", language: "Русский" },{ word: "Ребёнок", language: "Русский" },{ word: "Юность", language: "Русский" },{ word: "Закат", language: "Русский" },{ word: "Небо", language: "Русский" }
+        ];
+
+        const sentences = [
+    { text: "天地不仁，以万物为刍狗", source: "老子《道德经》" },
+    { text: "To be, or not to be, that is the question", source: "莎士比亚《哈姆雷特》" },
+    { text: "我思故我在", source: "笛卡尔" },
+    { text: "人生而自由，却无往不在枷锁之中", source: "卢梭" },
+    { text: "知识就是力量", source: "培根" },
+    { text: "己所不欲，勿施于人", source: "《论语》" },
+    { text: "三人行，必有我师焉", source: "孔子" },
+    { text: "海内存知己，天涯若比邻", source: "王勃《送杜少府之任蜀州》" },
+    { text: "路漫漫其修远兮，吾将上下而求索", source: "屈原《离骚》" },
+    { text: "不在沉默中爆发，就在沉默中灭亡", source: "鲁迅《纪念刘和珍君》" },
+    { text: "All that glitters is not gold", source: "莎士比亚《威尼斯商人》" },
+    { text: "The unexamined life is not worth living", source: "苏格拉底" },
+    { text: "God helps those who help themselves", source: "《穷理查年鉴》" },
+    { text: "Less is more", source: "密斯·凡·德罗" },
+    { text: "Where there's a will, there's a way", source: "英语谚语" },
+    { text: "人固有一死，或重于泰山，或轻于鸿毛", source: "司马迁《报任安书》" },
+    { text: "天下兴亡，匹夫有责", source: "顾炎武" },
+    { text: "先天下之忧而忧，后天下之乐而乐", source: "范仲淹《岳阳楼记》" },
+    { text: "生于忧患，死于安乐", source: "《孟子》" },
+    { text: "学而不思则罔，思而不学则殆", source: "《论语》" },
+    { text: "The only thing we have to fear is fear itself", source: "富兰克林·罗斯福" },
+    { text: "That's one small step for man, one giant leap for mankind", source: "尼尔·阿姆斯特朗" },
+    { text: "I think therefore I am", source: "笛卡尔" },
+    { text: "The greatest glory in living lies not in never falling, but in rising every time we fall", source: "纳尔逊·曼德拉" },
+    { text: "In the middle of difficulty lies opportunity", source: "爱因斯坦" },
+    { text: "生活就像一盒巧克力，你永远不知道下一块会是什么味道", source: "《阿甘正传》" },
+    { text: "星星之火，可以燎原", source: "毛泽东" },
+    { text: "时间就是金钱", source: "本杰明·富兰克林" },
+    { text: "问渠那得清如许，为有源头活水来", source: "朱熹《观书有感》" },
+    { text: "纸上得来终觉浅，绝知此事要躬行", source: "陆游《冬夜读书示子聿》" },
+    { text: "Knowledge is power", source: "培根" },
+    { text: "Give me liberty or give me death", source: "帕特里克·亨利" },
+    { text: "The only true wisdom is in knowing you know nothing", source: "苏格拉底" },
+    { text: "To thine own self be true", source: "莎士比亚《哈姆雷特》" },
+    { text: "All men are created equal", source: "《美国独立宣言》" },
+    { text: "苟利国家生死以，岂因祸福避趋之", source: "林则徐" },
+    { text: "会当凌绝顶，一览众山小", source: "杜甫《望岳》" },
+    { text: "长风破浪会有时，直挂云帆济沧海", source: "李白《行路难》" },
+    { text: "业精于勤，荒于嬉；行成于思，毁于随", source: "韩愈《进学解》" },
+    { text: "宝剑锋从磨砺出，梅花香自苦寒来", source: "《警世贤文》" },
+    { text: "The journey of a thousand miles begins with a single step", source: "老子" },
+    { text: "Be the change you wish to see in the world", source: "甘地" },
+    { text: "Two roads diverged in a wood, and I took the one less traveled by", source: "罗伯特·弗罗斯特" },
+    { text: "No pain, no gain", source: "英语谚语" },
+    { text: "When in Rome, do as the Romans do", source: "圣安布罗斯" },
+    { text: "Action speaks louder than words", source: "英语谚语" },
+    { text: "Practice makes perfect", source: "英语谚语" },
+    { text: "Failure is the mother of success", source: "英语谚语" },
+    { text: "Where there is life, there is hope", source: "英语谚语" },
+    { text: "A friend in need is a friend indeed", source: "英语谚语" }
+];
+
+        let currentWordIndex = -1;
+        let currentSentenceIndex = -1;
+        let favorites = JSON.parse(localStorage.getItem('随识_favorites')) || [];
+        let hasShownFavoritesGuide = localStorage.getItem('随识_shown_favorites_guide') === 'true';
+        let hasShownSentenceGuide = localStorage.getItem('随识_shown_sentence_guide') === 'true';
+        let isSentenceMode = false;
+
+        function startJourney() {
+            document.getElementById('startModal').style.display = 'none';
+            document.getElementById('mainContainer').style.display = 'block';
+            setTimeout(showRandomWord, 500);
+        }
+
+        function showRandomWord() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="loading">正在加载...</div>';
+            
+            setTimeout(() => {
+                let randomIndex;
+                do { randomIndex = Math.floor(Math.random() * words.length); } 
+                while (randomIndex === currentWordIndex && words.length > 1);
+                
+                currentWordIndex = randomIndex;
+                const wordData = words[randomIndex];
+                
+                content.innerHTML = `
+                    <div class="language">${wordData.language}</div>
+                    <div class="word-container">
+                        <div class="word" onclick="showRandomWord()">${wordData.word}</div>
+                        <div class="action-buttons">
+                            <button class="action-btn favorite-btn ${isFavorited(wordData) ? 'favorited' : ''}" 
+                                    onclick="toggleFavorite(event, '${wordData.word}', '${wordData.language}')"
+                                    title="${isFavorited(wordData) ? '取消收藏' : '收藏单词'}">
+                                ${isFavorited(wordData) ? '★' : '☆'}
+                            </button>
+                            <button class="action-btn copy-btn" onclick="copyWord('${wordData.word}')" title="复制单词">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }, 300);
+        }
+
+        function showRandomSentence() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="loading">正在加载...</div>';
+            
+            setTimeout(() => {
+                let randomIndex;
+                do { randomIndex = Math.floor(Math.random() * sentences.length); } 
+                while (randomIndex === currentSentenceIndex && sentences.length > 1);
+                
+                currentSentenceIndex = randomIndex;
+                const sentenceData = sentences[randomIndex];
+                
+                content.innerHTML = `
+                    <div class="source">${sentenceData.source}</div>
+                    <div class="sentence" onclick="showRandomSentence()">${sentenceData.text}</div>
+                `;
+            }, 300);
+        }
+
+        function isFavorited(wordData) {
+            return favorites.some(fav => fav.word === wordData.word && fav.language === wordData.language);
+        }
+
+        function toggleFavorite(event, word, language) {
+            event.stopPropagation();
+            const existingIndex = favorites.findIndex(fav => fav.word === word && fav.language === language);
+            const favoriteItem = { word, language };
+            
+            if (existingIndex > -1) {
+                favorites.splice(existingIndex, 1);
+            } else {
+                favorites.push(favoriteItem);
+            }
+            
+            localStorage.setItem('随识_favorites', JSON.stringify(favorites));
+            
+            const favoriteBtn = event.target;
+            if (existingIndex > -1) {
+                favoriteBtn.classList.remove('favorited');
+                favoriteBtn.innerHTML = '☆';
+                favoriteBtn.title = '收藏单词';
+            } else {
+                favoriteBtn.classList.add('favorited');
+                favoriteBtn.innerHTML = '★';
+                favoriteBtn.title = '取消收藏';
+            }
+            
+            if (!hasShownFavoritesGuide && favorites.length > 0) {
+                setTimeout(() => {
+                    showMessage('已收藏！点击左上角菜单查看您的收藏', 'success');
+                    hasShownFavoritesGuide = true;
+                    localStorage.setItem('随识_shown_favorites_guide', 'true');
+                }, 1000);
+            }
+        }
+
+        function copyWord(word) {
+            const textarea = document.createElement('textarea');
+            textarea.value = word;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                showMessage('已复制', 'success');
+            } catch (err) {
+                showMessage('复制失败', 'error');
+            }
+            
+            document.body.removeChild(textarea);
+        }
+
+        function showMessage(text, type = 'success') {
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+            message.textContent = text;
+            document.body.appendChild(message);
+            setTimeout(() => document.body.removeChild(message), 2000);
+        }
+
+        function toggleFavorites() {
+            const panel = document.getElementById('favoritesPanel');
+            const menuButton = document.getElementById('menuButton');
+            if (panel.style.display === 'flex') {
+                panel.style.display = 'none';
+                menuButton.classList.remove('active');
+            } else {
+                panel.style.display = 'flex';
+                menuButton.classList.add('active');
+                updateFavoritesList();
+            }
+        }
+
+        function updateFavoritesList() {
+            const favoritesList = document.getElementById('favoritesList');
+            favoritesList.innerHTML = favorites.length ? 
+                favorites.map((fav, index) => `
+                    <div class="favorite-item">
+                        <div>
+                            <div class="favorite-word">${fav.word}</div>
+                            <div class="favorite-language">${fav.language}</div>
+                        </div>
+                        <button class="remove-favorite" onclick="removeFavorite(${index})" title="移除收藏">×</button>
+                    </div>
+                `).join('') : '<div class="favorites-empty">空</div>';
+        }
+
+        function removeFavorite(index) {
+            favorites.splice(index, 1);
+            localStorage.setItem('随识_favorites', JSON.stringify(favorites));
+            updateFavoritesList();
+        }
+
+        function toggleDropdown() {
+            const dropdown = document.getElementById(isSentenceMode ? 'sentenceDropdownMenu' : 'dropdownMenu');
+            const moreButton = document.getElementById('moreButton');
+            
+            if (dropdown.style.display === 'block') {
+                dropdown.style.display = 'none';
+                moreButton.classList.remove('active');
+            } else {
+                dropdown.style.display = 'block';
+                moreButton.classList.add('active');
+                // 隐藏另一个下拉菜单
+                document.getElementById(isSentenceMode ? 'dropdownMenu' : 'sentenceDropdownMenu').style.display = 'none';
+            }
+        }
+
+        function closeDropdowns() {
+            document.getElementById('dropdownMenu').style.display = 'none';
+            document.getElementById('sentenceDropdownMenu').style.display = 'none';
+            document.getElementById('moreButton').classList.remove('active');
+        }
+
+        function toggleSentenceMode() {
+            isSentenceMode = true;
+            closeDropdowns();
+            
+            // 更新标题
+            document.getElementById('mainTitle').textContent = '一句话';
+            
+            // 隐藏收藏按钮和菜单
+            document.getElementById('menuButton').style.display = 'none';
+            
+            // 切换到一句话模式
+            showRandomSentence();
+            
+            // 显示引导（仅第一次）
+            if (!hasShownSentenceGuide) {
+                document.getElementById('sentenceGuideModal').style.display = 'flex';
+                hasShownSentenceGuide = true;
+                localStorage.setItem('随识_shown_sentence_guide', 'true');
+            }
+        }
+
+        function toggleWordMode() {
+            isSentenceMode = false;
+            closeDropdowns();
+            
+            // 更新标题
+            document.getElementById('mainTitle').textContent = '随识';
+            
+            // 显示收藏按钮和菜单
+            document.getElementById('menuButton').style.display = 'flex';
+            
+            // 切换回单词模式
+            showRandomWord();
+        }
+
+        function closeSentenceGuide() {
+            document.getElementById('sentenceGuideModal').style.display = 'none';
+        }
+
+        // 初始化事件监听
+        document.getElementById('favoritesPanel').addEventListener('click', e => e.target === e.currentTarget && toggleFavorites());
+        document.getElementById('sentenceModeBtn').addEventListener('click', toggleSentenceMode);
+        document.getElementById('wordModeBtn').addEventListener('click', toggleWordMode);
+        
+        // 点击其他地方关闭下拉菜单
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.more-button') && !e.target.closest('.dropdown-menu')) {
+                closeDropdowns();
+            }
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space' || e.code === 'Enter') { 
+                e.preventDefault(); 
+                isSentenceMode ? showRandomSentence() : showRandomWord(); 
+            }
+            if (e.code === 'Escape') { 
+                const p = document.getElementById('favoritesPanel'); 
+                p.style.display === 'flex' && toggleFavorites(); 
+                closeDropdowns();
+            }
+        });
+
+        // 添加触摸事件支持，防止移动端长按弹出菜单
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('touchstart', function() {}, {passive: true});
+    </script>
+</body>
+</html>
